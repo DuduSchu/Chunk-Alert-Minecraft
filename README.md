@@ -128,7 +128,7 @@ Remove-Item "HKCU:\Software\ChunkAlert"
 ## O que já foi testado
 
 - **Automático, a cada mudança no código:** o GitHub abre o programa em um Windows de verdade, com uma janela que imita o jogo. Confere se o aviso aparece com 17 e 24 chunks, some com 16, não tira o foco e fecha sozinho.
-- **Ainda sem confirmação:** o atalho abrindo o launcher da Microsoft Store. Se testar, [conte o resultado](https://github.com/DuduSchu/Chunk-Alert-Minecraft/issues).
+- **No uso real:** o atalho **Minecraft + Alerta** abre o launcher da Microsoft Store.
 
 Feito para o Minecraft Java 26.4.1. Como não depende de mod loader, deve continuar valendo em outras versões enquanto o jogo guardar `renderDistance` no `options.txt`.
 
@@ -142,6 +142,10 @@ cd codigo-fonte && ./compilar.sh        # cria o ChunkAlert.exe
 ```
 
 Para lançar uma versão, aumente o número em [`VERSAO`](VERSAO). Quando a mudança chega ao `main`, o GitHub compila, testa e publica o `.exe` sozinho.
+
+## Licença
+
+O projeto não tem licença aberta: os direitos são reservados ao autor. O código está aqui para consulta, e reutilizar ou redistribuir depende de autorização.
 
 ## Créditos
 
