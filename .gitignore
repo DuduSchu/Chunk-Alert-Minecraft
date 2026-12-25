@@ -1,0 +1,7 @@
+# Gerado ao compilar
+*.exe
+*.o
+*.zip
+
+# Configuração pessoal do Minecraft: nunca deve vir para o repositório
+options.txt

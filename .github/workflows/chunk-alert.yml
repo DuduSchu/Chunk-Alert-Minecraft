@@ -1,0 +1,69 @@
+# Compila e testa o Chunk Alert. No main, publica a versão nova para baixar.
+name: Chunk Alert
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Instalar o compilador
+        run: sudo apt-get update -q && sudo apt-get install -y -q g++-mingw-w64-x86-64
+      - name: Gerar o ChunkAlert.exe
+        run: cd codigo-fonte && ./compilar.sh
+      - name: Gerar o jogo falso dos testes
+        run: |
+          mkdir falso
+          x86_64-w64-mingw32-g++ -O2 -Wall -Wextra -municode -mwindows -static -s testes/jogo-falso.cpp -o falso/java.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ChunkAlert
+          path: codigo-fonte/ChunkAlert.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jogo-falso
+          path: falso/java.exe
+
+  testar:
+    needs: compilar
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: ChunkAlert
+          path: programa
+      - uses: actions/download-artifact@v8
+        with:
+          name: jogo-falso
+          path: falso
+      - name: Usar o ChunkAlert.exe de verdade
+        shell: powershell
+        run: ./testes/testar-no-windows.ps1 -Programa "$PWD\programa\ChunkAlert.exe" -JogoFalso "$PWD\falso\java.exe"
+
+  publicar:
+    needs: testar
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # só este passo pode criar a versão para baixar
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: ChunkAlert
+      - name: Publicar, se a versão ainda não existir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versao="v$(cat VERSAO)"
+          if gh release view "$versao" >/dev/null 2>&1; then echo "$versao já foi publicada"; exit 0; fi
+          sha256sum ChunkAlert.exe | tee ChunkAlert.exe.sha256
+          gh release create "$versao" ChunkAlert.exe ChunkAlert.exe.sha256 --target "$GITHUB_SHA" --title "Chunk Alert ${versao#v}" \
+            --notes "Baixe o **ChunkAlert.exe** e abra. Não precisa instalar mais nada. O passo a passo está no [README](https://github.com/$GITHUB_REPOSITORY#começar)."
